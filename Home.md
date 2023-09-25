@@ -1,18 +1,9 @@
 Welcome to the Login using OTP
 
-First add the otp field into the users
+I added User Authentication using OTP (One-Time Password) for user login, making the application more secure. Here's a quick overview of the steps I took:
 
-run -
-`add_field_to_user otp:string`
+**Migration**: Created a migration to add an `otp` field to the User model.
 
-with the help of this, it will generate the migration -
- 
-class AddOtpToUsers < ActiveRecord::Migration[7.0]
-  ```
-    def change
-      add_column :users, :otp, :string
-    end
-  ```
-end
-
-run `rails db:migrate`
+```
+rails g migration add_otp_field_to_user otp:string
+```
