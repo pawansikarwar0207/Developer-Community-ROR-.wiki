@@ -70,10 +70,12 @@ class Users::SessionsController < Devise::SessionsController
     self.resource = User.find_by(email: params[:user][:email])
 
     if resource
+      # Generate and save the OTP
       resource.generate_otp
       resource.generate_otp_token # Generate a unique OTP token
       resource.save
 
+      # Send the OTP email with verification link
       otp_verification_url = otp_verification_url(token: resource.otp_token)
       UserMailer.send_otp_email(resource, otp_verification_url).deliver_now
 
@@ -81,8 +83,9 @@ class Users::SessionsController < Devise::SessionsController
       session[:email] = resource.email
       redirect_to otp_verification_path, notice: "OTP sent to your email."
     else
+      # Handle the case where the email address was not found
       flash.now[:alert] = "Email address not found."
-      render :new
+      redirect_to new_user_registration_path, alert: "You must complete your profile before logging in."
     end
   end
 
@@ -102,10 +105,12 @@ class Users::SessionsController < Devise::SessionsController
 
       redirect_to root_path, notice: "Logged in successfully"
     else
-      flash[:alert] = "Invalid OTP. Please try again."
+      @otp_verified = false
+      flash[:alert] = "Invalid OTP. Please enter a valid OTP."
       render :otp_verification, locals: { email: email, user: @user }
     end
   end
+
  def configure_sign_in_params
     devise_parameter_sanitizer.permit(:sign_in, keys: [:email, :otp])
   end
