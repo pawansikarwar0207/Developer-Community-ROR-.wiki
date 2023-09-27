@@ -38,6 +38,7 @@ class UserMailer < ApplicationMailer
     mail(to: @user.email, subject: 'OTP Verification')
   end
 end
+
 ```
 
 it will also generate the view template in
@@ -129,15 +130,37 @@ in **user.rb**
 then in **app/views/users/sessions/new.html.erb** add this - 
 
 ```
-    <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-        <div class="form-outline mb-2">
-          <%= f.label :email, class: "form-label" %>
-          <%= f.email_field :email, autofocus: true, autocomplete: "email", name:"user[email]", class: "form-control", placeholder: "Enter a valid email address" %>
+  <div class="flash-otp alert alert-danger d-none">
+  </div>
+  
+  <div class="text-center text-lg-start mt-2 pt-2">
+          <!-- Tabs for different authentication options -->
+          <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="pills-email-password-tab" data-bs-toggle="pill" data-bs-target="#pills-email-password" type="button" role="tab" aria-controls="pills-email-password" aria-selected="true">Email/Password</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="pills-otp-tab" data-bs-toggle="pill" data-bs-target="#pills-otp" type="button" role="tab" aria-controls="pills-otp" aria-selected="false">OTP</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="pills-google-tab" data-bs-toggle="pill" data-bs-target="#pills-google" type="button" role="tab" aria-controls="pills-google" aria-selected="false">Google</button>
+            </li>
+          </ul>
+          <div class="tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-email-password" role="tabpanel" aria-labelledby="pills-email-password-tab">
+              <%= render 'email_password_form' %>
+            </div>
+            <div class="tab-pane fade" id="pills-otp" role="tabpanel" aria-labelledby="pills-otp-tab">
+              <%= label_tag :email %>
+              <%= email_field_tag :email, nil, class: "form-control mt-2 mb-2", placeholder: "Enter your email address" %>
+
+              <%= link_to 'Send OTP', "javascript:void(0);", onclick: "sendOtp(this)", class:'btn btn-primary mt-2' %>
+            </div>
+            <div class="tab-pane fade" id="pills-google" role="tabpanel" aria-labelledby="pills-google-tab">
+              <%= button_to 'Sign with Google', user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: 'false' }, class: 'btn btn-outline-danger' %>
+            </div>
+          </div>
         </div>
-        <div class="text-center text-lg-start mt-2 pt-2">
-          <%= f.submit "Send OTP", class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>
-        </div>
-      <% end %>
 ```
 
 then add a file **otp_verification.html.erb** into the **app/views/users/sessions** & into the **otp_verification.html.erb**, add the form for insert the OTP
