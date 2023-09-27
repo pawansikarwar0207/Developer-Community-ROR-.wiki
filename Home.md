@@ -133,104 +133,86 @@ then in **app/views/users/sessions/new.html.erb** add this -
   <div class="flash-otp alert alert-danger d-none">
   </div>
   
-  <div class="text-center text-lg-start mt-2 pt-2">
-   <!-- Tabs for different authentication options -->
-   <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-     <li class="nav-item" role="presentation">
-        <button class="nav-link active" id="pills-email-password-tab" data-bs-toggle="pill" data-bs-target="#pills-email-password" type="button" role="tab" aria-controls="pills-email-password" aria-selected="true">Email/Password</button>
-     </li>
-     <li class="nav-item" role="presentation">
-        <button class="nav-link" id="pills-otp-tab" data-bs-toggle="pill" data-bs-target="#pills-otp" type="button" role="tab" aria-controls="pills-otp" aria-selected="false">OTP</button>
-      </li>
-      <li class="nav-item" role="presentation">
-        <button class="nav-link" id="pills-google-tab" data-bs-toggle="pill" data-bs-target="#pills-google" type="button" role="tab" aria-controls="pills-google" aria-selected="false">Google</button>
-      </li>
-      </ul>
-      <div class="tab-content" id="pills-tabContent">
-       <div class="tab-pane fade show active" id="pills-email-password" role="tabpanel" aria-labelledby="pills-email-password-tab">
-        <%= render 'email_password_form' %>
-       </div>
-       <div class="tab-pane fade" id="pills-otp" role="tabpanel" aria-labelledby="pills-otp-tab">
-        <%= label_tag :email %>
-        <%= email_field_tag :email, nil, class: "form-control mt-2 mb-2", placeholder: "Enter your email address" %>
-        <%= link_to 'Send OTP', "javascript:void(0);", onclick: "sendOtp(this)", class:'btn btn-primary mt-2' %>
-       </div>
-       <div class="tab-pane fade" id="pills-google" role="tabpanel" aria-labelledby="pills-google-tab">
-        <%= button_to 'Sign with Google', user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: 'false' }, class: 'btn btn-outline-danger' %>
+<div class="text-center text-lg-start mt-2 pt-2">
+          <!-- Tabs for different authentication options -->
+          <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="pills-email-password-tab" data-bs-toggle="pill" data-bs-target="#pills-email-password" type="button" role="tab" aria-controls="pills-email-password" aria-selected="true">Email/Password</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="pills-otp-tab" data-bs-toggle="pill" data-bs-target="#pills-otp" type="button" role="tab" aria-controls="pills-otp" aria-selected="false">OTP</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="pills-google-tab" data-bs-toggle="pill" data-bs-target="#pills-google" type="button" role="tab" aria-controls="pills-google" aria-selected="false">Google</button>
+            </li>
+          </ul>
+          <div class="tab-content" id="pills-tabContent">
+            <div class="tab-pane fade show active" id="pills-email-password" role="tabpanel" aria-labelledby="pills-email-password-tab">
+              <%= render 'email_password_form' %>
+            </div>
+            <div class="tab-pane fade" id="pills-otp" role="tabpanel" aria-labelledby="pills-otp-tab">
+              <%= label_tag :email %>
+              <%= email_field_tag :email, nil, class: "form-control mt-2 mb-2", placeholder: "Enter your email address" %>
+
+              <%= link_to 'Send OTP', "javascript:void(0);", onclick: "sendOtp(this)", class:'btn btn-primary mt-2' %>
+            </div>
+            <div class="tab-pane fade" id="pills-google" role="tabpanel" aria-labelledby="pills-google-tab">
+              <%= button_to 'Sign with Google', user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: 'false' }, class: 'btn btn-outline-danger' %>
+            </div>
+          </div>
         </div>
-        </div>
-  </div>
 ```
 
 then add a file **_email_password_form.html.erb** into the **app/views/users/sessions** & into the **_email_password_form.html.erb**, add the form - 
 
 ```
-  `<div class="mt-3">`
-  `<%= form_for(@user, as: :user, url: session_path(:user)) do |f| %>`
-    `<div class="form-outline mb-2">`
-      `<%= f.label :email, class: "form-label" %>`
-      `<%= f.email_field :email, autofocus: true, autocomplete: "email", name:"user[email]", class: "form-control", placeholder: "Enter a valid email address" %>`
-    `</div>`
-    `<!-- Password input -->`
-    `<div class="form-outline mb-2">`
-      `<%= f.label :password, class:"form-label" %><br />`
-      `<%= f.password_field :password, autocomplete: "current-password", class:"form-control",`
-      `placeholder:"Enter password" %>`
-    `</div>`
-    `<div class="text-center text-lg-start mt-2 pt-2">`
-      `<%= f.submit "Log In", class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>`
-      `<%= link_to 'Sign Up', new_user_registration_path, class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>`
-    `</div>`
-    `<div class="d-flex justify-content-between align-items-center mt-1">`
-      `<%= link_to "Forgot your password?", new_password_path(resource_name) %>`
-    `</div>`
-  `<% end %>`
-`</div>`
-```
-
-
-add the stimulus controller by
+<div class="mt-3">
+  <%= form_for(@user, as: :user, url: session_path(:user)) do |f| %>
+    <div class="form-outline mb-2">
+      <%= f.label :email, class: "form-label" %>
+      <%= f.email_field :email, autofocus: true, autocomplete: "email", name:"user[email]", class: "form-control", placeholder: "Enter a valid email address" %>
+    </div>
+    <!-- Password input -->
+    <div class="form-outline mb-2">
+      <%= f.label :password, class:"form-label" %><br />
+      <%= f.password_field :password, autocomplete: "current-password", class:"form-control",
+      placeholder:"Enter password" %>
+    </div>
+    <div class="text-center text-lg-start mt-2 pt-2">
+      <%= f.submit "Log In", class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>
+      <%= link_to 'Sign Up', new_user_registration_path, class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mt-1">
+      <%= link_to "Forgot your password?", new_password_path(resource_name) %>
+    </div>
+  <% end %>
+</div>
 
 ```
-rails generate stimulus otp_verification
-```
 
-this will generate the controller in **app/javascript/controllers**
-
-in **app/javascript/controllers/otp_verification_controller.js**
+then add a file **_session_id.html.erb** into the **app/views/users/sessions** & into the **_session_id.html.erb**, add the form - 
 
 ```
-import { Controller } from "@hotwired/stimulus"
+<%= form_with(url: verify_otp_path(id: @user.id), method: :post) do |f| %>
+  <div class="form-outline mb-2">
+    <%= f.label :otp, class: "form-label" %>
+    <%= f.text_field :otp, class: "form-control", placeholder: "Enter OTP" %>
+  </div>
+  <div class="text-center text-lg-start mt-2 pt-2">
+    <%= f.submit "Verify OTP", class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>
+  </div>
+<% end %>
+```
 
-// Connects to data-controller="otp-verification"
-export default class extends Controller {
-  static targets = ["passwordField"];
+then add a file **generate_otp.js.erb** into the **app/views/users/sessions** & into the **generate_otp.js.erb**, add this - 
 
-  connect() {
-    console.log("OTP Verification method")
-    this.hidePasswordField();
-  }
-
-  showPasswordField() {
-    this.passwordFieldTarget.style.display = "block";
-  }
-
-  hidePasswordField() {
-    this.passwordFieldTarget.style.display = "none";
-  }
-
-  onOtpChange(event) {
-    const otpValue = event.target.value;
-    if (otpValue.length === 6) {
-      this.showPasswordField();
-      // Trigger a Turbo Stream to replace the password field div
-      const frame = document.querySelector("[data-turbo-frame='password-frame']");
-      TurboStreams.visit(frame.getAttribute("id"));
-    } else {
-      this.hidePasswordField();
-    }
-  }
-}
+```
+<% if flash[:alert].present? %>
+  $('.flash-otp').removeClass('d-none');
+  $('.flash-otp').html("<%= flash[:alert] %>")
+<% else %>
+  $("#pills-otp").html('<%= escape_javascript render('session_id') %>');
+<% end %>
 ```
 
 
@@ -243,7 +225,7 @@ in **config/routes.rb**
   end
 ```
 
-and the last one **restart your server**
+and the last one don't forget to **restart your server**
 
 
 
