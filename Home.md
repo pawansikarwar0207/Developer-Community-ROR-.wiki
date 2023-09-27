@@ -220,7 +220,8 @@ in **config/routes.rb**
 
 ```
   devise_scope :user do
-    get '/otp_verification', to: 'users/sessions#otp_verification', as: :otp_verification
+    get '/generate_otp', to: 'users/sessions#generate_otp', as: :generate_otp
+    get '/session_id/:id', to: 'users/sessions#session_id', as: :session_id
     post '/verify_otp', to: 'users/sessions#verify_otp', as: :verify_otp
   end
 ```
