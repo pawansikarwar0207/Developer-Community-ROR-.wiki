@@ -134,56 +134,58 @@ then in **app/views/users/sessions/new.html.erb** add this -
   </div>
   
   <div class="text-center text-lg-start mt-2 pt-2">
-          <!-- Tabs for different authentication options -->
-          <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-            <li class="nav-item" role="presentation">
-              <button class="nav-link active" id="pills-email-password-tab" data-bs-toggle="pill" data-bs-target="#pills-email-password" type="button" role="tab" aria-controls="pills-email-password" aria-selected="true">Email/Password</button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link" id="pills-otp-tab" data-bs-toggle="pill" data-bs-target="#pills-otp" type="button" role="tab" aria-controls="pills-otp" aria-selected="false">OTP</button>
-            </li>
-            <li class="nav-item" role="presentation">
-              <button class="nav-link" id="pills-google-tab" data-bs-toggle="pill" data-bs-target="#pills-google" type="button" role="tab" aria-controls="pills-google" aria-selected="false">Google</button>
-            </li>
-          </ul>
-          <div class="tab-content" id="pills-tabContent">
-            <div class="tab-pane fade show active" id="pills-email-password" role="tabpanel" aria-labelledby="pills-email-password-tab">
-              <%= render 'email_password_form' %>
-            </div>
-            <div class="tab-pane fade" id="pills-otp" role="tabpanel" aria-labelledby="pills-otp-tab">
-              <%= label_tag :email %>
-              <%= email_field_tag :email, nil, class: "form-control mt-2 mb-2", placeholder: "Enter your email address" %>
-
-              <%= link_to 'Send OTP', "javascript:void(0);", onclick: "sendOtp(this)", class:'btn btn-primary mt-2' %>
-            </div>
-            <div class="tab-pane fade" id="pills-google" role="tabpanel" aria-labelledby="pills-google-tab">
-              <%= button_to 'Sign with Google', user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: 'false' }, class: 'btn btn-outline-danger' %>
-            </div>
-          </div>
+   <!-- Tabs for different authentication options -->
+   <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
+     <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="pills-email-password-tab" data-bs-toggle="pill" data-bs-target="#pills-email-password" type="button" role="tab" aria-controls="pills-email-password" aria-selected="true">Email/Password</button>
+     </li>
+     <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-otp-tab" data-bs-toggle="pill" data-bs-target="#pills-otp" type="button" role="tab" aria-controls="pills-otp" aria-selected="false">OTP</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pills-google-tab" data-bs-toggle="pill" data-bs-target="#pills-google" type="button" role="tab" aria-controls="pills-google" aria-selected="false">Google</button>
+      </li>
+      </ul>
+      <div class="tab-content" id="pills-tabContent">
+       <div class="tab-pane fade show active" id="pills-email-password" role="tabpanel" aria-labelledby="pills-email-password-tab">
+        <%= render 'email_password_form' %>
+       </div>
+       <div class="tab-pane fade" id="pills-otp" role="tabpanel" aria-labelledby="pills-otp-tab">
+        <%= label_tag :email %>
+        <%= email_field_tag :email, nil, class: "form-control mt-2 mb-2", placeholder: "Enter your email address" %>
+        <%= link_to 'Send OTP', "javascript:void(0);", onclick: "sendOtp(this)", class:'btn btn-primary mt-2' %>
+       </div>
+       <div class="tab-pane fade" id="pills-google" role="tabpanel" aria-labelledby="pills-google-tab">
+        <%= button_to 'Sign with Google', user_google_oauth2_omniauth_authorize_path, method: :post, data: { turbo: 'false' }, class: 'btn btn-outline-danger' %>
         </div>
+        </div>
+  </div>
 ```
 
-then add a file **otp_verification.html.erb** into the **app/views/users/sessions** & into the **otp_verification.html.erb**, add the form for insert the OTP
+then add a file **_email_password_form.html.erb** into the **app/views/users/sessions** & into the **_email_password_form.html.erb**, add the form - 
 
 ```
-     <%= form_for(@user, url: verify_otp_path, method: :post, data: { controller: 'otp-verification' }) do |f| %>
-        <%= f.hidden_field :email, value: @user.email, name: "user[email]" %>
-        <div class="form-outline mb-2">
-          <%= f.label :otp, class: "form-label" %>
-          <%= f.text_field :otp, class: "form-control", placeholder: "Enter OTP", value: '', pattern: "[0-9]{6}" %>
-        </div>
-
-        <!-- Password input -->
-        <div class="form-outline mb-2" id="password-field" style="display:none;">
-          <%= f.label :password, class:"form-label" %><br />
-          <%= f.password_field :password, autocomplete: "current-password", class:"form-control",
-          placeholder:"Enter password" %>
-        </div>
-
-        <div class="text-center text-lg-start mt-2 pt-2">
-          <%= f.submit "Submit", class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>
-        </div>
-      <% end %>
+  `<div class="mt-3">`
+  `<%= form_for(@user, as: :user, url: session_path(:user)) do |f| %>`
+    `<div class="form-outline mb-2">`
+      `<%= f.label :email, class: "form-label" %>`
+      `<%= f.email_field :email, autofocus: true, autocomplete: "email", name:"user[email]", class: "form-control", placeholder: "Enter a valid email address" %>`
+    `</div>`
+    `<!-- Password input -->`
+    `<div class="form-outline mb-2">`
+      `<%= f.label :password, class:"form-label" %><br />`
+      `<%= f.password_field :password, autocomplete: "current-password", class:"form-control",`
+      `placeholder:"Enter password" %>`
+    `</div>`
+    `<div class="text-center text-lg-start mt-2 pt-2">`
+      `<%= f.submit "Log In", class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>`
+      `<%= link_to 'Sign Up', new_user_registration_path, class: "btn btn-primary", style: "padding-left: 2.5rem; padding-right: 2.5rem;" %>`
+    `</div>`
+    `<div class="d-flex justify-content-between align-items-center mt-1">`
+      `<%= link_to "Forgot your password?", new_password_path(resource_name) %>`
+    `</div>`
+  `<% end %>`
+`</div>`
 ```
 
 
