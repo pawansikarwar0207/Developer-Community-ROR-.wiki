@@ -31,9 +31,9 @@ it will add into the **app/mailers/user_mailer**
 in **user_mailer**
 ```
 class UserMailer < ApplicationMailer
-  def send_otp_email(user, otp_verification_url)
+  def send_otp_email(user, otp, otp_verification_url)
     @user = user
-    @otp = user.otp
+    @otp = otp
     @otp_verification_url = otp_verification_url
     mail(to: @user.email, subject: 'OTP Verification')
   end
@@ -51,7 +51,6 @@ into the **send_otp_email.html.erb**
 ```
 <h1>Your OTP Verification Code:</h1>
 <p><%= @otp %></p>
-<%= link_to "Verify OTP", @otp_verification_url %>
 ```
 
 then in **app/controllers/users/session_controller.rb**
@@ -62,52 +61,43 @@ customize this session_controller like  this
 class Users::SessionsController < Devise::SessionsController
   before_action :configure_sign_in_params, only: [:create]
 
-  def new
-    @user = User.new
+  def session_id
+    @user = User.find(params[:id])
   end
 
-  def create
-    self.resource = User.find_by(email: params[:user][:email])
+  def generate_otp
+    email = params[:email]
+    @user = User.find_by(email: email)
 
-    if resource
-      # Generate and save the OTP
-      resource.generate_otp
-      resource.generate_otp_token # Generate a unique OTP token
-      resource.save
+    if @user
+      @user.generate_otp # Generate and save the OTP
+      @user.generate_otp_token # Generate and save the OTP token
+      @user.save
 
-      # Send the OTP email with verification link
-      otp_verification_url = otp_verification_url(token: resource.otp_token)
-      UserMailer.send_otp_email(resource, otp_verification_url).deliver_now
+      otp_verification_url = session_id_url(id: @user.id)
+      UserMailer.send_otp_email(@user, @user.otp, otp_verification_url).deliver_now
 
-      set_flash_message!(:notice, :signed_in)
-      session[:email] = resource.email
-      redirect_to otp_verification_path, notice: "OTP sent to your email."
+      flash.now[:notice] = "OTP sent to your email." # Update the flash message here
     else
-      # Handle the case where the email address was not found
-      flash.now[:alert] = "Email address not found."
-      redirect_to new_user_registration_path, alert: "You must complete your profile before logging in."
+      flash.now[:alert] = 'User not found, You must complete your profile before logging in'
+    end
+    respond_to do |format|
+      format.js
+      format.html
     end
   end
 
-  def otp_verification
-    @user = User.find_by(email: session[:email])
-  end
-
   def verify_otp
-    email = params[:user][:email]
-    @user = User.find_by(email: params[:user][:email])
+    user = User.find_by(id: params[:id])
 
-    if @user && @user.valid_otp?(params[:user][:otp]) && @user.valid_password?(params[:user][:password])
-      sign_in(resource_name, @user)
-      set_flash_message!(:notice, :signed_in)
-      
-      @otp_verified = true
-
-      redirect_to root_path, notice: "Logged in successfully"
+    if user && user.valid_otp?(params[:otp])
+      sign_in(user) # Assuming you're using Devise or another authentication gem
+      flash[:notice] = "Signed in successfully."
+      redirect_to root_path # You can redirect to the desired path after successful sign-in
     else
-      @otp_verified = false
-      flash[:alert] = "Invalid OTP. Please enter a valid OTP."
-      render :otp_verification, locals: { email: email, user: @user }
+      flash[:alert] = "Invalid OTP. Please try again."
+      @user = user
+      redirect_to new_user_session_path
     end
   end
 
@@ -119,7 +109,7 @@ end
 
 in **user.rb**
 ```
-attr_accessor :otp_token
+ attr_accessor :otp_token
 
  def generate_otp
     self.otp = SecureRandom.random_number(100000..999999).to_s.rjust(6, '0')
@@ -136,7 +126,7 @@ attr_accessor :otp_token
   end 
 ```
 
-then in **app/views/users/sessions/new.html.erb** add this form - 
+then in **app/views/users/sessions/new.html.erb** add this - 
 
 ```
     <%= form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
