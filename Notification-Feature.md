@@ -99,12 +99,13 @@ end
 in **post.rb** - 
 
 ```
-include Notificable
+
+  include Notificable
 
   # for notification
   def user_ids
-    # User.where.not(id: self.user_id).ids
-    User.all.ids
+    User.where(id: user.connected_user_ids).ids
+    #User.all.ids
   end
 ```
 
@@ -179,6 +180,89 @@ in **app/views/notifications/*_post.html.erb** -
 </p>
 
 ```
+
+in **notification.rb** - 
+```
+class Notification < ApplicationRecord
+  belongs_to :item, polymorphic: true
+  belongs_to :user
+
+  scope :unviewed, -> { where(viewed: false) }
+end
+```
+
+in **like.rb** - 
+
+```
+class Like < ApplicationRecord
+  belongs_to :user
+  belongs_to :post
+
+  include Notificable
+
+  # for notification
+  def user_ids
+    User.where(id: user.connected_user_ids).ids
+    #User.all.ids
+  end
+
+
+end
+```
+
+now create the file in the name of **_like.html.erb** into the **app/views/notifications**
+and in **_like.html.erb** - 
+
+```
+<p class="text-dark">
+  <%= notification.item.user.name %> just <b>liked : </b>
+  <%= link_to notification.item.post.title, post_path(notification.item.post), style: "text-decoration:none;" %>
+  <%= link_to "Mark as Read", notification, data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to mark this notification as read?" }, class: "text-danger" %>
+</p>
+```
+
+in **comment.rb** -
+
+```
+class Comment < ApplicationRecord
+  
+  belongs_to :user
+  belongs_to :commentable, polymorphic: true
+
+  validates :title, presence: true
+
+  
+  include Notificable
+
+  # for notification
+  def user_ids
+    User.where(id: user.connected_user_ids).ids
+    #User.all.ids
+  end
+  
+end
+```
+
+now create the file in the name of **_comment.html.erb** into the **app/views/notifications**
+and in **_comment.html.erb** - 
+
+```
+<p class="text-dark">
+  <%= notification.item.user.name %> just <b>commented on : </b>
+  <% if notification.item.commentable && notification.item.commentable_type == "Post" %>
+    <%= link_to notification.item.commentable.title, post_path(notification.item.commentable), style: "text-decoration:none;" %>
+  <% elsif notification.item.commentable && notification.item.commentable_type == "SomeOtherModel" %>
+    <%= link_to notification.item.commentable.title, some_other_model_path(notification.item.commentable), style: "text-decoration:none;" %>
+  <% else %>
+    Commentable not found
+  <% end %>
+  <%= link_to "Mark as Read", notification, data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to mark this notification as read?" }, class: "btn btn-outline-danger btn-sm mx-4 fw-bold" %>
+</p>
+```
+
+
+and **don't forgot to restart your server**
+
 
 
 
